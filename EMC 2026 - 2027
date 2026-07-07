@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>EMC Recruitment Topic Assignment</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eaf4ff;
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+        .container {
+            background: white;
+            width: 450px;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #1e40af;
+            font-size: 24px;
+        }
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 8px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background: #2563eb; color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        .topic {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eff6ff;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+        td, th {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>English Motivational Committee</h1>
+    <h3>MJSC Tun Dr. Ismail</h3>
+    <p>
+        🎥 <b>EMC Recruitment Video Task</b><br>
+        Create a video between <b>3–6 minutes</b>.
+    </p>
+
+    <input id="name" placeholder="Full Name">
+    <input id="class" placeholder="Class">
+    <br>
+    <button onclick="generateTopic()">Generate My Topic</button>
+
+    <div id="result"></div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Topic</th>
+            </tr>
+        </thead>
+        <tbody id="record"></tbody>
+    </table>
+</div>
+
+<script>
+// Original pool of 24 topics
+const originalTopics = [
+    "The Importance of Trying Again After Failure",
+    "Why Time Is Our Most Valuable Resource",
+    "Does Social Media Bring People Together or Push Them Apart?",
+    "How Small Actions Can Create Big Changes",
+    "Why True Leadership Is About Serving Others",
+    "Is Failure a Setback or a Stepping Stone Towards Success?",
+    "The Power of a Positive Mindset in Overcoming Challenges",
+    "Should Young People Prioritise Success or Happiness?",
+    "The Impact of Words: How Our Speech Can Influence Others",
+    "What Makes Someone Truly Inspirational?",
+    "Why Second Chances Matter",
+    "The Importance of Self-Discipline in Achieving Goals",
+    "Does Technology Improve Human Connection or Reduce It?",
+    "How Can Students Make a Difference in Their Community?",
+    "Confidence: Is It Built or Born?",
+    "The Importance of Empathy in Leadership",
+    "Why We Should Never Stop Learning",
+    "Can One Person Really Change the World?",
+    "The Difference Between Being Successful and Being Meaningful",
+    "How Challenges Shape Who We Become",
+    "The Role of Young People in Creating a Better Future",
+    "Is Being Kind a Strength or a Weakness?",
+    "The Importance of Stepping Out of Your Comfort Zone",
+    "What Does It Mean to Be a Role Model?"
+];
+
+// Load existing assignments or start fresh
+let assignments = JSON.parse(localStorage.getItem("emc_assignments")) || [];
+
+// Calculate remaining topics by filtering out already assigned ones
+let topics = originalTopics.filter(t => !assignments.some(a => a.topic === t));
+
+// Render saved entries when the web page loads
+window.onload = function() {
+    assignments.forEach(item => addRowToTable(item.name, item.topic));
+};
+
+function generateTopic(){
+    let name = document.getElementById("name").value.trim();
+    let studentClass = document.getElementById("class").value.trim();
+
+    // 1. Validation check
+    if(name == "" || studentClass == ""){
+        alert("Please fill in your details.");
+        return;
+    }
+
+    // 2. Duplicate student check
+    let lowerName = name.toLowerCase();
+    let alreadyAssigned = assignments.find(a => a.name.toLowerCase() === lowerName);
+    
+    if(alreadyAssigned) {
+        displayTopicResult(alreadyAssigned.topic);
+        alert(`Hi ${name}, you have already been assigned a topic!`);
+        return;
+    }
+
+    // 3. Topic pool check (triggers recycling if empty)
+    if(topics.length == 0){
+        alert("All unique topics have been assigned! Restarting the topic pool for new entries.");
+        topics = [...originalTopics];
+    }
+
+    // 4. Select and extract random topic
+    let random = Math.floor(Math.random() * topics.length);
+    let selectedTopic = topics.splice(random, 1)[0];
+
+    // 5. Save data locally
+    assignments.push({ name: name, topic: selectedTopic });
+    localStorage.setItem("emc_assignments", JSON.stringify(assignments));
+
+    // 6. Update user interface
+    displayTopicResult(selectedTopic);
+    addRowToTable(name, selectedTopic);
+    
+    // Clear form inputs
+    document.getElementById("name").value = "";
+    document.getElementById("class").value = "";
+}
+
+function displayTopicResult(topic) {
+    document.getElementById("result").innerHTML = `
+        <div class="topic">
+            🎤 Your EMC Topic:<br><br>
+            ${topic}
+            <br><br>
+            Remember:<br>
+            Video duration: 3–6 minutes
+        </div>
+    `;
+}
+
+function addRowToTable(name, topic) {
+    let row = document.createElement("tr");
+    row.innerHTML = `<td>${name}</td><td>${topic}</td>`;
+    document.getElementById("record").appendChild(row);
+}
+</script>
+
+</body>
+</html>
